@@ -1,9 +1,4 @@
-/**
- * BUILT IN DAYS — 3D Animation & Scroll-Driven Engine
- * Author: Mahim S. Muradimath
- */
-
-document.addEventListener('DOMContentLoaded', () => {
+function bootApp() {
   initThreeScene();
   init3DTilt();
   initScrollReveals();
@@ -11,14 +6,37 @@ document.addEventListener('DOMContentLoaded', () => {
   initTimelineProgress();
   initNavigationAndYear();
   initContactForm();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootApp);
+} else {
+  bootApp();
+}
 
 /* =========================================================
    1. THREE.JS 3D WEBGL BLUEPRINT CORE & BACKGROUND
    ========================================================= */
 function initThreeScene() {
   const canvas = document.getElementById('webgl-canvas');
-  if (!canvas || typeof THREE === 'undefined') return;
+  if (!canvas) return;
+
+  // Retry briefly if Three.js script is still parsing
+  if (typeof THREE === 'undefined') {
+    let retries = 0;
+    const interval = setInterval(() => {
+      retries++;
+      if (typeof THREE !== 'undefined') {
+        clearInterval(interval);
+        initThreeScene();
+      } else if (retries > 20) {
+        clearInterval(interval);
+        console.warn('Three.js unavailable, running Canvas 3D fallback');
+        initCanvas3DFallback(canvas);
+      }
+    }, 100);
+    return;
+  }
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -26,18 +44,26 @@ function initThreeScene() {
   const scene = new THREE.Scene();
   const heroSection = document.getElementById('hero') || document.body;
   
-  let width = heroSection.clientWidth;
-  let height = heroSection.clientHeight;
+  let width = Math.max(heroSection.clientWidth || 0, window.innerWidth, 320);
+  let height = Math.max(heroSection.clientHeight || 0, window.innerHeight, 480);
 
   const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
   camera.position.z = 24;
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas: canvas,
-    alpha: true,
-    antialias: true,
-    powerPreference: 'high-performance'
-  });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas: canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+  } catch (err) {
+    console.warn('WebGLRenderer error, falling back to Canvas 3D:', err);
+    initCanvas3DFallback(canvas);
+    return;
+  }
+
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
@@ -63,7 +89,7 @@ function initThreeScene() {
     color: 0x4CC9E8,
     wireframe: true,
     transparent: true,
-    opacity: 0.38
+    opacity: 0.45
   });
   const outerMesh = new THREE.Mesh(outerGeom, outerMat);
   blueprintGroup.add(outerMesh);
@@ -74,7 +100,7 @@ function initThreeScene() {
     color: 0xFFB238,
     wireframe: true,
     transparent: true,
-    opacity: 0.45
+    opacity: 0.55
   });
   const innerMesh = new THREE.Mesh(innerGeom, innerMat);
   blueprintGroup.add(innerMesh);
@@ -85,7 +111,7 @@ function initThreeScene() {
     color: 0x8fdcef,
     wireframe: true,
     transparent: true,
-    opacity: 0.75
+    opacity: 0.8
   });
   const coreMesh = new THREE.Mesh(coreGeom, coreMat);
   blueprintGroup.add(coreMesh);
@@ -93,9 +119,9 @@ function initThreeScene() {
   // 4. Orbital Coordinate Blueprint Rings
   const rings = [];
   const ringMaterials = [
-    new THREE.MeshBasicMaterial({ color: 0x4CC9E8, wireframe: true, transparent: true, opacity: 0.4 }),
-    new THREE.MeshBasicMaterial({ color: 0xFFB238, wireframe: true, transparent: true, opacity: 0.3 }),
-    new THREE.MeshBasicMaterial({ color: 0x8fdcef, wireframe: true, transparent: true, opacity: 0.35 })
+    new THREE.MeshBasicMaterial({ color: 0x4CC9E8, wireframe: true, transparent: true, opacity: 0.45 }),
+    new THREE.MeshBasicMaterial({ color: 0xFFB238, wireframe: true, transparent: true, opacity: 0.35 }),
+    new THREE.MeshBasicMaterial({ color: 0x8fdcef, wireframe: true, transparent: true, opacity: 0.4 })
   ];
 
   const ringRadii = [9.5, 11.2, 13.0];
@@ -106,7 +132,7 @@ function initThreeScene() {
   ];
 
   ringRadii.forEach((radius, i) => {
-    const ringGeom = new THREE.TorusGeometry(radius, 0.04, 8, 80);
+    const ringGeom = new THREE.TorusGeometry(radius, 0.05, 8, 80);
     const ringMesh = new THREE.Mesh(ringGeom, ringMaterials[i]);
     ringMesh.rotation.x = ringTilts[i].x;
     ringMesh.rotation.y = ringTilts[i].y;
@@ -129,9 +155,9 @@ function initThreeScene() {
   particleGeom.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
   const particleMat = new THREE.PointsMaterial({
     color: 0x4CC9E8,
-    size: 0.18,
+    size: 0.22,
     transparent: true,
-    opacity: 0.65
+    opacity: 0.75
   });
   const particleSystem = new THREE.Points(particleGeom, particleMat);
   scene.add(particleSystem);
@@ -177,8 +203,8 @@ function initThreeScene() {
 
   // Handle Resize
   window.addEventListener('resize', () => {
-    width = heroSection.clientWidth;
-    height = heroSection.clientHeight;
+    width = Math.max(heroSection.clientWidth || 0, window.innerWidth, 320);
+    height = Math.max(heroSection.clientHeight || 0, window.innerHeight, 480);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
@@ -233,6 +259,43 @@ function initThreeScene() {
   }
 
   animate();
+}
+
+/* Fallback pure HTML5 Canvas 3D wireframe animator if WebGL is disabled */
+function initCanvas3DFallback(canvas) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let angle = 0;
+  function renderFallback() {
+    angle += 0.01;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'rgba(76, 201, 232, 0.4)';
+    ctx.lineWidth = 1.5;
+
+    const cx = window.innerWidth > 960 ? canvas.width * 0.72 : canvas.width * 0.5;
+    const cy = canvas.height * 0.5;
+    const size = Math.min(canvas.width, canvas.height) * 0.22;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.strokeRect(-size/2, -size/2, size, size);
+    ctx.rotate(angle * 0.5);
+    ctx.strokeStyle = 'rgba(255, 178, 56, 0.45)';
+    ctx.strokeRect(-size*0.7/2, -size*0.7/2, size*0.7, size*0.7);
+    ctx.restore();
+
+    requestAnimationFrame(renderFallback);
+  }
+  renderFallback();
 }
 
 /* =========================================================
@@ -300,24 +363,44 @@ function initScrollReveals() {
   const revealElements = document.querySelectorAll('.reveal-3d');
   if (!revealElements.length) return;
 
-  if (!('IntersectionObserver' in window)) {
-    revealElements.forEach(el => el.classList.add('revealed-3d'));
-    return;
+  function revealElement(el) {
+    el.classList.add('revealed-3d');
   }
 
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('revealed-3d');
-        obs.unobserve(entry.target);
-      }
-    });
-  }, {
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
+  // Immediately reveal elements that are already within or near initial viewport
+  revealElements.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) {
+      revealElement(el);
+    }
   });
 
-  revealElements.forEach(el => observer.observe(el));
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          revealElement(entry.target);
+          obs.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.08,
+      rootMargin: '0px 0px 50px 0px'
+    });
+
+    revealElements.forEach(el => {
+      if (!el.classList.contains('revealed-3d')) {
+        observer.observe(el);
+      }
+    });
+  } else {
+    revealElements.forEach(revealElement);
+  }
+
+  // Safety timer: ensure all elements become visible after 1.5s in case of observer stall
+  setTimeout(() => {
+    revealElements.forEach(revealElement);
+  }, 1500);
 }
 
 /* =========================================================
