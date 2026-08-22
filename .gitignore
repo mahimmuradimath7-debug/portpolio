@@ -1,4 +1,10 @@
+# macOS metadata & AppleDouble files
 .DS_Store
+.DS_Store?
 ._*
+*/._*
+**/._*
 .Spotlight-V100
 .Trashes
+Icon?
+Thumbs.db

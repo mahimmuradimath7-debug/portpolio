@@ -5,11 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Built in Days — Mahim S. Muradimath | Web &amp; Software Developer</title>
 <meta name="description" content="Built in Days — Mahim S. Muradimath builds fast, professional websites, web apps and software. Frontend, backend, full-stack &amp; vibe-coded MVPs, shipped in days.">
+<meta name="author" content="Mahim S. Muradimath">
+<meta name="theme-color" content="#0A1128">
+<meta name="robots" content="index, follow">
+
+<!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Built in Days — Mahim S. Muradimath | Web &amp; Software Developer">
+<meta property="og:description" content="Fast, functional, and high-performance websites and software — shipped in days, not months.">
+<meta property="og:image" content="photo/founder.jpg">
+<meta property="og:site_name" content="Built in Days">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Built in Days — Mahim S. Muradimath | Web &amp; Software Developer">
+<meta name="twitter:description" content="Fast, functional, and high-performance websites and software — shipped in days, not months.">
+<meta name="twitter:image" content="photo/founder.jpg">
+
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%230A1128%22/><text x=%2250%22 y=%2266%22 font-size=%2252%22 fill=%22%234CC9E8%22 font-family=%22monospace%22 text-anchor=%22middle%22>B</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Built in Days",
+  "founder": {
+    "@type": "Person",
+    "name": "Mahim S. Muradimath"
+  },
+  "description": "Fast, professional websites, web apps, and software shipped in days.",
+  "telephone": "+919945646968",
+  "email": "mahimmuradimath7@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "addressRegion": "Karnataka",
+    "addressCountry": "India"
+  },
+  "sameAs": [
+    "https://instagram.com/built_in_days_"
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -307,7 +348,11 @@
       </div>
     </div>
 
-    <form class="contact__form bracket" id="contactForm">
+    <form class="contact__form bracket" id="contactForm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="contact">
+      <p style="display:none;" aria-hidden="true">
+        <label>Don’t fill this out if you're human: <input name="bot-field"></label>
+      </p>
       <label>
         <span>Name</span>
         <input type="text" name="name" id="cf-name" required placeholder="Your name">
@@ -321,7 +366,7 @@
         <textarea name="message" id="cf-message" rows="4" required placeholder="Tell me about your business and what you need."></textarea>
       </label>
       <button type="submit" class="btn btn--primary btn--block">Send message</button>
-      <p class="contact__form-note" id="cf-note">Opens your email app, pre-filled and ready to send.</p>
+      <p class="contact__form-note" id="cf-note">Direct submission — also reaches mahimmuradimath7@gmail.com</p>
     </form>
   </div>
 </section>
