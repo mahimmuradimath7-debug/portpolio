@@ -8,3 +8,6 @@
 .Trashes
 Icon?
 Thumbs.db
+
+# Local Netlify folder
+.netlify
