@@ -4,17 +4,14 @@ A responsive portfolio and software studio website for Mahim S. Muradimath, buil
 
 ## Screenshots
 
-### Desktop
-
-![Built in Days desktop homepage](screenshots/desktop-home.png)
-
-![Built in Days desktop services section](screenshots/desktop-services.png)
-
-### Mobile
-
-![Built in Days mobile homepage](screenshots/mobile-home.png)
-
-![Built in Days mobile founder section](screenshots/mobile-founder.png)
+| Desktop | Mobile |
+| --- | --- |
+| ![Desktop homepage](screenshots/desktop-home.png) | ![Mobile homepage](screenshots/mobile-home.png) |
+| **Homepage** | **Homepage** |
+| ![Desktop founder section](screenshots/desktop-founder.png) | ![Mobile founder section](screenshots/mobile-founder.png) |
+| **Founder** | **Founder** |
+| ![Desktop services section](screenshots/desktop-services.png) | ![Mobile services section](screenshots/mobile-services.png) |
+| **Services** | **Services** |
 
 ## Features
 
